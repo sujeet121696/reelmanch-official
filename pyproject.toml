@@ -1,0 +1,80 @@
+[build-system]
+requires = ["setuptools>=77"]  # 77+: SPDX `license` string (PEP 639)
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "reelmanch"
+version = "0.1.0"
+description = "Local automation for editing, uploading, and tracking video content across multiple YouTube channels (and later Facebook)."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = [
+    "click>=8.1",
+    "PyYAML>=6.0",
+    "google-api-python-client>=2.140",
+    "google-auth-httplib2>=0.2",
+    "google-auth-oauthlib>=1.2",
+    "oauthlib>=3.2",
+    "python-dotenv>=1.0",
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "python-multipart>=0.0.9",
+    "auto-editor>=29.0",
+    "pypdf>=6.0",  # reads PDFs attached for AI suggestions
+    "tzlocal>=5.0",
+    "requests>=2.32",  # Meta's Graph API
+    "tzdata; sys_platform == 'win32'",  # Windows has no timezone database of its own
+]
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "pytest>=8.3",
+    "types-PyYAML",
+    "types-requests",
+    "httpx>=0.27",
+    "pre-commit>=3.5",
+]
+# Separate extra: faster-whisper pulls in a real ML runtime (ctranslate2) —
+# a much bigger install than everything else here. Only needed for
+# `reelmanch edit captions`; skip it if you don't use that command.
+captions = [
+    "faster-whisper>=1.0",
+    "av<19",  # faster-whisper 1.2.1 passes av.open() an argument that av 19 removed
+]
+
+[project.scripts]
+reelmanch = "reelmanch.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+namespaces = false  # an old, emptied package folder is not a package
+
+[tool.ruff]
+line-length = 100
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+# FastAPI's Form(...)/File(...) as argument defaults is the documented,
+# required pattern — not the mutable-default-argument bug B008 flags.
+"api/main.py" = ["B008"]
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+disallow_untyped_defs = true
+
+# pypdf uses numpy if it is there, and numpy's own types need a newer Python than 3.11.
+[[tool.mypy.overrides]]
+module = ["numpy.*"]
+follow_imports = "skip"
+follow_imports_for_stubs = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

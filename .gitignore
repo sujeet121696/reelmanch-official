@@ -1,0 +1,35 @@
+# Secrets: OAuth client secrets, cached tokens, API keys. NEVER commit.
+secrets/
+channels.yaml
+client_secret*.json
+token_*.json
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# Node / frontend (web/) — built output and installed packages, never commit
+node_modules/
+web/dist/
+
+# Media — large local files, never belong in git
+*.mp4
+*.mov
+*.mkv
+*.wav
+*.mp3
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+

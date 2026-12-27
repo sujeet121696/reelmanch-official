@@ -1,0 +1,87 @@
+# You don't need this file to get started: the web UI's Admin screen creates and edits
+# channels.yaml for you. It shows every setting, for editing by hand.
+#
+# Copy it to channels.yaml (gitignored: never commit real paths/IDs here) and fill in your
+# own channels. The channel keys below (main-channel, clips-channel) are just examples: pick
+# a short name (a-z, 0-9, hyphens). It's how you refer to the channel on the command line,
+# e.g. `reelmanch upload main-channel ...`.
+#
+# Channels are shown in the order listed here, and the first is the web UI's default.
+#
+# client_secret can point to the SAME file for all your channels if you're
+# using one shared OAuth client (Desktop app type) — each channel still gets
+# its own token_file because you authorize each one separately during
+# `reelmanch auth <channel-key>`.
+#
+# --- Quota fallback (optional) ---
+# YouTube Data API quota (by default 100 uploads/day, and 10,000 units/day for
+# most other calls) is per Google Cloud PROJECT, not per OAuth client or token.
+# A busy day can exhaust it - to survive that, give a channel a `credentials:` list instead of flat
+# client_secret/token_file (see main-channel below): each entry is tried in
+# order, moving to the next only when the current one hits a quotaExceeded
+# error. A second entry only helps if its client_secret comes from a
+# genuinely SEPARATE Google Cloud project (its own project in Google Cloud
+# Console, with YouTube Data API v3 enabled and its own OAuth client) - a
+# second client_secret from the same project shares the same quota pool and
+# won't help at all.
+#
+# One-time setup for a fallback profile, per channel that needs one:
+#   1. console.cloud.google.com -> New Project (separate from your primary
+#      project) -> enable "YouTube Data API v3" for it.
+#   2. APIs & Services > OAuth consent screen -> configure it (External,
+#      Testing is fine for personal use) -> APIs & Services > Credentials ->
+#      Create OAuth client ID (Desktop app) -> download the JSON.
+#   3. Save it as e.g. secrets/client_secret_fallback.json.
+#   4. Add a `credentials:` list to the channel (see main-channel below) and
+#      run:
+#        reelmanch auth <channel-key> --profile fallback
+#      This opens a consent screen for the SAME YouTube channel, authorizing
+#      the new project's OAuth client against it.
+#
+# Caveat: an OAuth consent screen left in "Testing" publishing status issues
+# refresh tokens that expire every 7 days for the youtube.upload scope,
+# meaning you'd need to re-run `reelmanch auth ... --profile fallback`
+# weekly. For personal use you can instead publish the app ("Testing" ->
+# "In production") without Google's verification: you click through an
+# "unverified app" warning once per channel, and tokens stop expiring
+# weekly. Verification is only needed to offer the app to other people's
+# accounts at scale (see README "Good to know").
+
+channels:
+  main-channel:
+    display_name: "My Main Channel"
+    # Optional, for the posting queue (`reelmanch post ...`): where this channel's video
+    # folders live, and its daily publish times in `timezone` (quote them: "07:00").
+    media_dir: "D:/videos/main-channel"
+    timezone: Europe/London # any IANA name; without this line, this computer's own timezone
+    slots: ["07:00", "12:00", "19:00"]
+    # Optional: the YouTube channel every sign-in must belong to, so nothing can go to another
+    # one. The Admin screen fills it in after you sign in.
+    # channel_id: UCxxxxxxxxxxxxxxxxxxxxxx
+    # Optional: the Facebook Page and Instagram account to post Reels to. Don't write this by
+    # hand: Admin or `reelmanch meta connect main-channel` fills it in and saves the token.
+    # meta:
+    #   page_id: "100000000000000"
+    #   token_file: secrets/meta_main-channel.json
+    #   instagram_id: "17000000000000000"
+    # threads:   # the same, by Admin or `reelmanch threads connect main-channel`
+    #   user_id: "17000000000000001"
+    #   token_file: secrets/threads_main-channel.json
+    # Two ways to configure credentials - pick one per channel:
+    #
+    # (a) The simple flat shape (one implicit "primary" profile), like
+    #     clips-channel below - fine if you don't need quota fallback.
+    #
+    # (b) A `credentials:` list, as here, for quota fallback:
+    credentials:
+      - label: primary
+        client_secret: secrets/client_secret.json
+        token_file: secrets/token_main-channel.json
+      - label: fallback
+        client_secret: secrets/client_secret_fallback.json
+        token_file: secrets/token_main-channel_fallback.json
+
+  clips-channel:
+    display_name: "My Clips Channel"
+    client_secret: secrets/client_secret.json
+    token_file: secrets/token_clips-channel.json
